@@ -60,16 +60,22 @@ function ResultBlock({
         <span className="text-[14px] font-semibold text-[#1a1a1a] tracking-tight">
           {result.fileName}
         </span>
-        <div className="flex gap-2.5 text-[11px] text-[#aaaaaa]">
+        <div className="flex items-center gap-1.5 text-[11px] text-[#aaaaaa]">
           {result.language && <span>{result.language}</span>}
           {result.durationInSeconds != null && (
-            <span>{formatDuration(result.durationInSeconds)}</span>
+            <>
+              <span>·</span>
+              <span>{formatDuration(result.durationInSeconds)}</span>
+            </>
           )}
           {result.segments.length > 0 && (
-            <span>
-              {result.segments.length} segmento
-              {result.segments.length !== 1 ? "s" : ""}
-            </span>
+            <>
+              <span>·</span>
+              <span>
+                {result.segments.length} segmento
+                {result.segments.length !== 1 ? "s" : ""}
+              </span>
+            </>
           )}
         </div>
       </div>
