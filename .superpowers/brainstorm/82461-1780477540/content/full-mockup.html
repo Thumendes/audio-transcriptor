@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audio Transcriptor — Mockup</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    background: #f8f7f5;
+    color: #1a1a1a;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Top bar */
+  .topbar {
+    height: 44px;
+    background: #f0ece6;
+    border-bottom: 1px solid #e0dbd3;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .topbar-logo {
+    width: 22px; height: 22px;
+    background: #1a1a1a;
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    color: #f8f7f5;
+    font-size: 11px;
+  }
+  .topbar-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1a1a1a;
+    letter-spacing: -0.01em;
+  }
+
+  /* Main layout */
+  .layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* Left panel */
+  .left-panel {
+    width: 280px;
+    flex-shrink: 0;
+    background: #f0ece6;
+    border-right: 1px solid #e0dbd3;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    gap: 16px;
+    overflow-y: auto;
+  }
+
+  .drop-zone {
+    border: 1.5px dashed #c8c0b5;
+    border-radius: 10px;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .drop-zone:hover { border-color: #1a1a1a; }
+  .drop-icon {
+    width: 36px; height: 36px;
+    background: #e8e2da;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .drop-label {
+    font-size: 11.5px;
+    color: #555;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .drop-hint {
+    font-size: 10px;
+    color: #aaa;
+    text-align: center;
+  }
+
+  /* File list */
+  .file-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .file-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: #fff;
+    border-radius: 7px;
+    border: 1px solid #e8e2da;
+  }
+  .file-icon {
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .file-info { flex: 1; min-width: 0; }
+  .file-name {
+    font-size: 11px;
+    font-weight: 500;
+    color: #1a1a1a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .file-size {
+    font-size: 9.5px;
+    color: #aaa;
+    margin-top: 1px;
+  }
+  .file-remove {
+    font-size: 14px;
+    color: #ccc;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  /* Actions */
+  .btn-primary {
+    width: 100%;
+    padding: 9px;
+    background: #1a1a1a;
+    color: #f8f7f5;
+    border: none;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: -0.01em;
+  }
+  .btn-ghost {
+    width: 100%;
+    padding: 7px;
+    background: transparent;
+    color: #aaa;
+    border: 1px solid #e0dbd3;
+    border-radius: 7px;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+
+  /* Right panel */
+  .right-panel {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  /* Empty state */
+  .empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #ccc;
+    min-height: 300px;
+  }
+  .empty-icon { font-size: 32px; }
+  .empty-label { font-size: 13px; color: #bbb; }
+
+  /* Result block */
+  .result-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .result-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e0dbd3;
+    margin-bottom: 20px;
+  }
+  .result-filename {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+    letter-spacing: -0.01em;
+  }
+  .result-meta {
+    font-size: 11px;
+    color: #aaa;
+    display: flex;
+    gap: 10px;
+  }
+
+  .result-text {
+    font-size: 14px;
+    line-height: 1.75;
+    color: #333;
+    font-family: Georgia, 'Times New Roman', serif;
+    margin-bottom: 28px;
+  }
+
+  /* Segment timeline */
+  .segments-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #bbb;
+    margin-bottom: 12px;
+  }
+
+  .segments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-left: 1.5px solid #e8e2da;
+    padding-left: 14px;
+    margin-left: 4px;
+  }
+  .segment-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid #f0ece6;
+  }
+  .segment-time {
+    font-size: 10.5px;
+    color: #bbb;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+    width: 36px;
+    font-family: monospace;
+  }
+  .segment-text {
+    font-size: 12px;
+    color: #555;
+    line-height: 1.5;
+  }
+
+  /* Result actions */
+  .result-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #f0ece6;
+  }
+  .action-link {
+    font-size: 11.5px;
+    color: #aaa;
+    cursor: pointer;
+    border-bottom: 1px solid #e0dbd3;
+    line-height: 1.2;
+    padding-bottom: 1px;
+  }
+  .action-link:hover { color: #1a1a1a; border-color: #1a1a1a; }
+
+  /* Divider between results */
+  .result-divider {
+    height: 1px;
+    background: #e8e2da;
+    margin: 0 -40px;
+  }
+
+  /* Processing state */
+  .processing-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #fff;
+    border: 1px solid #e8e2da;
+    border-radius: 8px;
+    font-size: 11.5px;
+    color: #555;
+  }
+  .spinner {
+    width: 14px; height: 14px;
+    border: 1.5px solid #e0dbd3;
+    border-top-color: #1a1a1a;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="topbar-logo">🎙</div>
+  <span class="topbar-name">Transcriptor</span>
+</div>
+
+<!-- Main -->
+<div class="layout">
+
+  <!-- Left panel -->
+  <div class="left-panel">
+    <div class="drop-zone">
+      <div class="drop-icon">↑</div>
+      <div class="drop-label">Arraste arquivos de áudio<br>ou clique para selecionar</div>
+      <div class="drop-hint">MP3 · WAV · M4A · até 25 MB</div>
+    </div>
+
+    <!-- Files queued -->
+    <div class="file-list">
+      <div class="file-item">
+        <span class="file-icon">🎵</span>
+        <div class="file-info">
+          <div class="file-name">entrevista_cliente.mp3</div>
+          <div class="file-size">4,2 MB</div>
+        </div>
+        <span class="file-remove">×</span>
+      </div>
+      <div class="file-item">
+        <span class="file-icon">🎵</span>
+        <div class="file-info">
+          <div class="file-name">reuniao_produto.mp3</div>
+          <div class="file-size">11,8 MB</div>
+        </div>
+        <span class="file-remove">×</span>
+      </div>
+    </div>
+
+    <button class="btn-primary">Transcrever</button>
+    <button class="btn-ghost">Limpar</button>
+  </div>
+
+  <!-- Right panel -->
+  <div class="right-panel">
+
+    <!-- Result 1 -->
+    <div class="result-block">
+      <div class="result-header">
+        <span class="result-filename">entrevista_cliente.mp3</span>
+        <div class="result-meta">
+          <span>Português</span>
+          <span>4:32</span>
+          <span>18 segmentos</span>
+        </div>
+      </div>
+
+      <div class="result-text">
+        "A reunião começa às 14h, conforme combinado com o time de produto. O Marcos vai apresentar o novo fluxo e depois abrimos para perguntas. Antes disso, precisamos revisar os pontos do trimestre anterior e alinhar as expectativas com a diretoria."
+      </div>
+
+      <div class="segments-label">Segmentos</div>
+      <div class="segments-list">
+        <div class="segment-row">
+          <span class="segment-time">00:00</span>
+          <span class="segment-text">"A reunião começa às 14h, conforme combinado..."</span>
+        </div>
+        <div class="segment-row">
+          <span class="segment-time">00:07</span>
+          <span class="segment-text">"O Marcos vai apresentar o novo fluxo..."</span>
+        </div>
+        <div class="segment-row">
+          <span class="segment-time">00:14</span>
+          <span class="segment-text">"Antes disso, precisamos revisar os pontos..."</span>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <span class="action-link">Copiar tudo</span>
+        <span class="action-link">Baixar .txt</span>
+      </div>
+    </div>
+
+    <!-- Result 2 -->
+    <div class="result-block">
+      <div class="result-header">
+        <span class="result-filename">reuniao_produto.mp3</span>
+        <div class="result-meta">
+          <span>Português</span>
+          <span>12:01</span>
+          <span>47 segmentos</span>
+        </div>
+      </div>
+
+      <div class="result-text">
+        "Bom dia a todos. Vamos começar pela pauta de hoje: primeiro os resultados do Q3, depois o roadmap para o Q4 e por último abrimos para dúvidas. Alguém tem algum ponto antes de começar?"
+      </div>
+
+      <div class="segments-label">Segmentos</div>
+      <div class="segments-list">
+        <div class="segment-row">
+          <span class="segment-time">00:00</span>
+          <span class="segment-text">"Bom dia a todos. Vamos começar pela pauta..."</span>
+        </div>
+        <div class="segment-row">
+          <span class="segment-time">00:06</span>
+          <span class="segment-text">"primeiro os resultados do Q3, depois o roadmap..."</span>
+        </div>
+        <div class="segment-row">
+          <span class="segment-time">00:12</span>
+          <span class="segment-text">"Alguém tem algum ponto antes de começar?"</span>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <span class="action-link">Copiar tudo</span>
+        <span class="action-link">Baixar .txt</span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

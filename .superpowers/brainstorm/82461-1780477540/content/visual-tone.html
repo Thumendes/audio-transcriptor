@@ -1,0 +1,71 @@
+<h2>Qual o tom visual da ferramenta?</h2>
+<p class="subtitle">Cada direção tem uma personalidade diferente — nenhuma muda a estrutura, só a sensação.</p>
+
+<div class="cards">
+
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="background:#0a0a0a;border-radius:8px;padding:20px;min-height:140px;font-family:monospace;display:flex;flex-direction:column;gap:8px;">
+        <div style="color:#00ff88;font-size:11px;">▶ audio-transcriptor</div>
+        <div style="color:#555;font-size:10px;">$ transcribe entrevista.mp3</div>
+        <div style="color:#888;font-size:10px;">→ processando... [████████░░] 84%</div>
+        <div style="color:#ccc;font-size:10px;margin-top:4px;">"A reunião começa às 14h,</div>
+        <div style="color:#ccc;font-size:10px;">conforme combinado com..."</div>
+        <div style="color:#444;font-size:9px;margin-top:8px;">00:00:01 → 00:00:04</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Terminal / Dev</h3>
+      <p>Fundo quase preto, fonte mono, acentos em verde ou ciano. Parece uma ferramenta de desenvolvedor séria. Sem adornos.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="background:#f8f7f5;border-radius:8px;padding:20px;min-height:140px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:32px;height:32px;border-radius:6px;background:#e8e4de;display:flex;align-items:center;justify-content:center;font-size:14px;">🎙</div>
+          <div>
+            <div style="font-size:12px;font-weight:600;color:#1a1a1a;">entrevista.mp3</div>
+            <div style="font-size:10px;color:#888;">00:04:32 · Português</div>
+          </div>
+        </div>
+        <div style="height:1px;background:#e8e4de;"></div>
+        <div style="font-size:11px;color:#333;line-height:1.6;">"A reunião começa às 14h, conforme combinado com o time de produto..."</div>
+        <div style="display:flex;gap:6px;margin-top:auto;">
+          <div style="padding:4px 10px;background:#1a1a1a;color:#f8f7f5;border-radius:4px;font-size:9px;">Copiar</div>
+          <div style="padding:4px 10px;background:#e8e4de;color:#333;border-radius:4px;font-size:9px;">Baixar</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Editorial / Clean</h3>
+      <p>Fundo off-white, tipografia legível, tons neutros quentes. Parece um editor de texto premium. Foco total no conteúdo transcrito.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="background:#0d1117;border-radius:8px;padding:20px;min-height:140px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:32px;height:32px;border-radius:6px;background:linear-gradient(135deg,#1e3a5f,#0f2340);display:flex;align-items:center;justify-content:center;font-size:14px;">🎙</div>
+          <div>
+            <div style="font-size:12px;font-weight:600;color:#e6edf3;">entrevista.mp3</div>
+            <div style="font-size:10px;color:#8b949e;">00:04:32 · Português</div>
+          </div>
+        </div>
+        <div style="height:1px;background:#21262d;"></div>
+        <div style="font-size:11px;color:#c9d1d9;line-height:1.6;">"A reunião começa às 14h, conforme combinado com o time de produto..."</div>
+        <div style="display:flex;gap:6px;margin-top:auto;">
+          <div style="padding:4px 10px;background:#1f6feb;color:#fff;border-radius:4px;font-size:9px;">Copiar</div>
+          <div style="padding:4px 10px;background:#21262d;color:#c9d1d9;border-radius:4px;font-size:9px;">Baixar</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Dark SaaS</h3>
+      <p>Dark mode azulado (estilo GitHub/Linear), acentos em azul vibrante. Parece produto profissional. Familiar para quem usa ferramentas de dev.</p>
+    </div>
+  </div>
+
+</div>

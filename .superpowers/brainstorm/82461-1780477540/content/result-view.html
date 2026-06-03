@@ -1,0 +1,71 @@
+<h2>Como o resultado da transcrição aparece no painel direito?</h2>
+<p class="subtitle">Você processou um arquivo. Como quer ver o conteúdo?</p>
+
+<div class="cards">
+
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="background:#f8f7f5;border-radius:8px;padding:16px;min-height:160px;font-family:Georgia,serif;display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:10px;color:#aaa;letter-spacing:0.08em;text-transform:uppercase;">entrevista_cliente.mp3 · 4:32 · PT</div>
+        <div style="font-size:12px;color:#1a1a1a;line-height:1.7;">"A reunião começa às 14h, conforme combinado com o time de produto. O Marcos vai apresentar o novo fluxo e depois abrimos para perguntas."</div>
+        <div style="font-size:11px;color:#555;line-height:1.7;">"Antes disso, precisamos revisar os pontos do trimestre anterior e alinhar as expectativas com a diretoria."</div>
+        <div style="display:flex;gap:6px;margin-top:auto;">
+          <span style="font-size:9px;color:#aaa;cursor:pointer;border-bottom:1px solid #ddd;">Copiar tudo</span>
+          <span style="font-size:9px;color:#aaa;cursor:pointer;border-bottom:1px solid #ddd;">Baixar .txt</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Leitura pura</h3>
+      <p>Só o texto, como um documento. Metadata discreta no topo, ações no rodapé. Foco total no conteúdo — sem tabelas, sem colapsáveis.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="background:#f8f7f5;border-radius:8px;padding:16px;min-height:160px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <div style="font-size:12px;font-weight:600;color:#1a1a1a;">entrevista_cliente.mp3</div>
+          <div style="font-size:9px;color:#aaa;">PT · 4:32</div>
+        </div>
+        <div style="height:1px;background:#ebe8e3;"></div>
+        <div style="font-size:11px;color:#333;line-height:1.6;flex:1;">"A reunião começa às 14h, conforme combinado com o time de produto..."</div>
+        <div style="height:1px;background:#ebe8e3;"></div>
+        <div style="font-size:9px;color:#aaa;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;margin-top:2px;">Segmentos</div>
+        <div style="display:flex;gap:6px;font-size:9px;color:#555;">
+          <span style="color:#aaa;">00:00</span>
+          <span>"A reunião começa às 14h..."</span>
+        </div>
+        <div style="display:flex;gap:6px;font-size:9px;color:#555;">
+          <span style="color:#aaa;">00:04</span>
+          <span>"conforme combinado com..."</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Texto + timeline</h3>
+      <p>Transcrição completa em cima, segmentos com timestamps embaixo como uma linha do tempo compacta. Boa para revisar trechos específicos.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="background:#f8f7f5;border-radius:8px;padding:16px;min-height:160px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;gap:8px;border-bottom:1.5px solid #ebe8e3;padding-bottom:8px;">
+          <span style="font-size:10px;color:#1a1a1a;font-weight:600;border-bottom:1.5px solid #1a1a1a;padding-bottom:6px;margin-bottom:-9.5px;">Transcrição</span>
+          <span style="font-size:10px;color:#aaa;padding-bottom:6px;">Segmentos</span>
+        </div>
+        <div style="font-size:11px;color:#333;line-height:1.6;flex:1;">"A reunião começa às 14h, conforme combinado com o time de produto. O Marcos vai apresentar o novo fluxo e depois abrimos para perguntas."</div>
+        <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:auto;">
+          <span style="font-size:9px;color:#aaa;cursor:pointer;">Copiar</span>
+          <span style="font-size:9px;color:#aaa;cursor:pointer;">↓ .txt</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Abas no painel</h3>
+      <p>Painel direito com abas: "Transcrição" e "Segmentos". Alterna entre visão limpa e visão detalhada sem poluir a tela com as duas ao mesmo tempo.</p>
+    </div>
+  </div>
+
+</div>

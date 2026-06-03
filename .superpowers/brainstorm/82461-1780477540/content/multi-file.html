@@ -1,0 +1,75 @@
+<h2>Vários arquivos transcritos — como navegar?</h2>
+<p class="subtitle">O app suporta até 3 arquivos de uma vez. Com o painel esquerdo fixo, onde ficam os outros resultados?</p>
+
+<div class="cards">
+
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="background:#f8f7f5;border-radius:8px;padding:0;min-height:160px;display:flex;overflow:hidden;">
+        <!-- Left panel -->
+        <div style="width:38%;background:#f0ece6;padding:12px;display:flex;flex-direction:column;gap:8px;border-right:1px solid #e0dbd3;">
+          <div style="font-size:9px;color:#aaa;text-transform:uppercase;letter-spacing:0.08em;">Arquivos</div>
+          <div style="background:#fff;border-radius:4px;padding:6px 8px;border-left:2px solid #1a1a1a;">
+            <div style="font-size:9px;font-weight:600;color:#1a1a1a;">entrevista.mp3</div>
+            <div style="font-size:8px;color:#aaa;">4:32 · PT</div>
+          </div>
+          <div style="padding:6px 8px;">
+            <div style="font-size:9px;color:#666;">reuniao.mp3</div>
+            <div style="font-size:8px;color:#aaa;">12:01 · PT</div>
+          </div>
+          <div style="padding:6px 8px;">
+            <div style="font-size:9px;color:#666;">podcast.mp3</div>
+            <div style="font-size:8px;color:#aaa;">45:20 · PT</div>
+          </div>
+          <div style="margin-top:auto;border-top:1px solid #e0dbd3;padding-top:8px;">
+            <div style="font-size:9px;color:#aaa;text-align:center;">+ Novo upload</div>
+          </div>
+        </div>
+        <!-- Right panel -->
+        <div style="flex:1;padding:12px;display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:9px;font-weight:600;color:#1a1a1a;">entrevista.mp3</div>
+          <div style="font-size:9px;color:#555;line-height:1.6;">"A reunião começa às 14h..."</div>
+          <div style="height:1px;background:#ebe8e3;margin-top:auto;"></div>
+          <div style="font-size:8px;color:#aaa;">00:00 · "A reunião..."</div>
+          <div style="font-size:8px;color:#aaa;">00:04 · "conforme combinado..."</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Lista no painel esquerdo</h3>
+      <p>O painel esquerdo vira um navegador: upload no topo, lista de arquivos transcritos embaixo. Clica num arquivo para ver no painel direito.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="background:#f8f7f5;border-radius:8px;padding:0;min-height:160px;display:flex;overflow:hidden;">
+        <!-- Left panel -->
+        <div style="width:38%;background:#f0ece6;padding:12px;display:flex;flex-direction:column;gap:8px;border-right:1px solid #e0dbd3;">
+          <div style="width:36px;height:36px;border-radius:50%;border:1.5px dashed #bbb;margin:0 auto;display:flex;align-items:center;justify-content:center;"><span style="color:#bbb;font-size:14px;">↑</span></div>
+          <div style="font-size:8px;color:#aaa;text-align:center;">Arraste arquivos aqui</div>
+          <div style="margin-top:auto;">
+            <div style="background:#1a1a1a;color:#f8f7f5;border-radius:4px;padding:5px;font-size:8px;text-align:center;">Transcrever</div>
+          </div>
+        </div>
+        <!-- Right panel: stacked -->
+        <div style="flex:1;padding:12px;display:flex;flex-direction:column;gap:8px;overflow:hidden;">
+          <div style="border-bottom:1px solid #ebe8e3;padding-bottom:8px;">
+            <div style="font-size:9px;font-weight:600;color:#1a1a1a;">entrevista.mp3</div>
+            <div style="font-size:8px;color:#555;line-height:1.5;">"A reunião começa às 14h..."</div>
+          </div>
+          <div style="border-bottom:1px solid #ebe8e3;padding-bottom:8px;">
+            <div style="font-size:9px;font-weight:600;color:#1a1a1a;">reuniao.mp3</div>
+            <div style="font-size:8px;color:#555;line-height:1.5;">"Bom dia a todos, vamos começar..."</div>
+          </div>
+          <div style="font-size:8px;color:#aaa;text-align:center;margin-top:auto;">↓ rolar para ver mais</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Resultados empilhados</h3>
+      <p>O painel esquerdo fica só para upload. O painel direito empilha todos os resultados um abaixo do outro — rola para ver cada um.</p>
+    </div>
+  </div>
+
+</div>
