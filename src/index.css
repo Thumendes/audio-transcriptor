@@ -6,7 +6,11 @@
     }
 
     body {
-        @apply grid place-items-center min-w-[320px] min-h-screen relative m-0 bg-background text-foreground;
+        @apply flex flex-col min-w-[320px] min-h-screen relative m-0 bg-background text-foreground;
+    }
+
+    #root {
+        @apply flex flex-col flex-1 w-full;
     }
 }
 
