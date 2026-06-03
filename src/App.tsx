@@ -1,24 +1,5 @@
-import { useMemo, useState } from "react";
-import { Button } from "./components/ui/button";
-import { Input } from "./components/ui/input";
+import { useState } from "react";
 import "./index.css";
-
-import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  AlertTriangle,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Clock,
-  Copy,
-  Download,
-  FileAudio,
-  Languages,
-  Loader2,
-  Trash2,
-  Upload,
-} from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface TranscriptionResult {
@@ -31,17 +12,11 @@ interface TranscriptionResult {
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-function formatTime(seconds: number) {
-  if (!Number.isFinite(seconds)) return "--:--";
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  const ms = Math.round((seconds - Math.floor(seconds)) * 100);
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}.${String(ms).padStart(2, "0")}`;
-}
-
 function formatDuration(seconds: number) {
   if (!Number.isFinite(seconds)) return "--:--";
-  return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+  return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(
+    Math.floor(seconds % 60)
+  ).padStart(2, "0")}`;
 }
 
 function formatBytes(bytes: number) {
@@ -49,130 +24,107 @@ function formatBytes(bytes: number) {
   return `${(bytes / 1_048_576).toFixed(1)} MB`;
 }
 
-// ─── Result card ──────────────────────────────────────────────────────────────
-function ResultCard({
+function formatSegmentTime(seconds: number) {
+  if (!Number.isFinite(seconds)) return "--:--";
+  return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(
+    Math.floor(seconds % 60)
+  ).padStart(2, "0")}`;
+}
+
+function downloadText(filename: string, text: string) {
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+// ─── Result Block ─────────────────────────────────────────────────────────────
+function ResultBlock({
   result,
-  onCopy,
   copied,
+  onCopy,
 }: {
   result: TranscriptionResult;
-  onCopy: (text: string) => void;
   copied: boolean;
+  onCopy: (text: string) => void;
 }) {
-  const [expanded, setExpanded] = useState(true);
-  const [segmentQuery, setSegmentQuery] = useState("");
-
-  const filteredSegments = useMemo(() => {
-    const q = segmentQuery.trim().toLowerCase();
-    if (!q) return result.segments;
-    return result.segments.filter((s) => s.text.toLowerCase().includes(q));
-  }, [result.segments, segmentQuery]);
-
-  function downloadText(filename: string, text: string) {
-    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
-
   return (
-    <div className="border rounded-lg overflow-hidden">
-      <div className="flex items-center gap-3 px-4 py-3 bg-muted/20">
-        <FileAudio className="size-4 shrink-0 text-muted-foreground" />
-        <div className="flex-1 min-w-0 font-medium text-sm truncate" title={result.fileName}>
+    <div className="flex flex-col">
+      {/* Header */}
+      <div className="flex items-baseline justify-between pb-3 border-b border-[#e0dbd3] mb-5">
+        <span className="text-[14px] font-semibold text-[#1a1a1a] tracking-tight">
           {result.fileName}
+        </span>
+        <div className="flex gap-2.5 text-[11px] text-[#aaaaaa]">
+          {result.language && <span>{result.language}</span>}
+          {result.durationInSeconds != null && (
+            <span>{formatDuration(result.durationInSeconds)}</span>
+          )}
+          {result.segments.length > 0 && (
+            <span>
+              {result.segments.length} segmento
+              {result.segments.length !== 1 ? "s" : ""}
+            </span>
+          )}
         </div>
-        <Button type="button" variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setExpanded((v) => !v)}>
-          {expanded ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
-        </Button>
       </div>
 
-      {expanded && (
-        <div className="px-4 pb-4 pt-3 space-y-3 border-t">
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5">
-              <Languages className="size-3.5" />
-              Idioma: <span className="font-medium text-foreground">{result.language ?? "—"}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="size-3.5" />
-              Duração: <span className="font-medium text-foreground">{formatDuration(result.durationInSeconds ?? NaN)}</span>
-            </span>
-            <span>{result.segments.length} segmento{result.segments.length !== 1 ? "s" : ""}</span>
+      {/* Transcript text */}
+      <p className="text-[14px] leading-[1.75] text-[#333333] font-serif mb-7">
+        {result.text}
+      </p>
+
+      {/* Segments timeline */}
+      {result.segments.length > 0 && (
+        <div className="mb-5">
+          <div className="text-[10px] font-semibold tracking-[0.08em] uppercase text-[#bbbbbb] mb-3">
+            Segmentos
           </div>
-
-          <div className="flex gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => onCopy(result.text)}>
-              {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-              {copied ? "Copiado" : "Copiar"}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => downloadText(`${result.fileName.replace(/\.[^.]+$/, "")}.txt`, result.text)}
-            >
-              <Download className="size-3.5" />
-              Baixar .txt
-            </Button>
+          <div className="border-l-[1.5px] border-[#e8e2da] pl-3.5 ml-1 flex flex-col">
+            {result.segments.map((s, idx) => (
+              <div
+                key={`${s.startSecond}-${idx}`}
+                className="flex items-baseline gap-3 py-1.5 border-b border-[#f0ece6] last:border-b-0"
+              >
+                <span className="font-mono text-[10.5px] text-[#bbbbbb] w-9 shrink-0 tabular-nums">
+                  {formatSegmentTime(s.startSecond)}
+                </span>
+                <span className="text-[12px] text-[#555555] leading-[1.5]">
+                  {s.text}
+                </span>
+              </div>
+            ))}
           </div>
-
-          <Textarea readOnly value={result.text} className="min-h-28 text-sm" />
-
-          <div className="flex gap-2">
-            <Input
-              type="text"
-              placeholder="Filtrar segmentos..."
-              value={segmentQuery}
-              onChange={(e) => setSegmentQuery(e.currentTarget.value)}
-              className="h-8 text-sm"
-            />
-            {segmentQuery && (
-              <Button type="button" variant="ghost" size="sm" className="h-8" onClick={() => setSegmentQuery("")}>
-                Limpar
-              </Button>
-            )}
-          </div>
-
-          {filteredSegments.length > 0 && (
-            <div className="rounded-lg border overflow-hidden text-sm">
-              <div className="grid grid-cols-[130px_1fr] bg-muted/40 px-3 py-1.5 text-xs font-medium text-muted-foreground">
-                <div>Tempo</div>
-                <div>Trecho</div>
-              </div>
-              <div className="max-h-64 overflow-auto">
-                {filteredSegments.map((s, idx) => (
-                  <div
-                    key={`${s.startSecond}-${s.endSecond}-${idx}`}
-                    className="grid grid-cols-[130px_1fr] gap-3 px-3 py-2 border-t first:border-t-0"
-                  >
-                    <div className="tabular-nums text-muted-foreground text-xs">
-                      {formatTime(s.startSecond)} – {formatTime(s.endSecond)}
-                    </div>
-                    <div className="whitespace-pre-wrap break-words">{s.text}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {result.warnings?.length ? (
-            <div className="rounded-lg border p-3">
-              <div className="text-xs font-medium mb-1">Avisos</div>
-              <div className="space-y-0.5 text-xs text-muted-foreground">
-                {result.warnings.map((w, idx) => (
-                  <div key={idx}>{w}</div>
-                ))}
-              </div>
-            </div>
-          ) : null}
         </div>
       )}
+
+      {/* Actions */}
+      <div className="flex gap-2.5 pt-4 border-t border-[#f0ece6]">
+        <button
+          type="button"
+          onClick={() => onCopy(result.text)}
+          className="text-[11.5px] text-[#aaaaaa] border-b border-[#e0dbd3] leading-[1.2] pb-px hover:text-[#1a1a1a] hover:border-[#1a1a1a] transition-colors cursor-pointer"
+        >
+          {copied ? "Copiado ✓" : "Copiar tudo"}
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            downloadText(
+              `${result.fileName.replace(/\.[^.]+$/, "")}.txt`,
+              result.text
+            )
+          }
+          className="text-[11.5px] text-[#aaaaaa] border-b border-[#e0dbd3] leading-[1.2] pb-px hover:text-[#1a1a1a] hover:border-[#1a1a1a] transition-colors cursor-pointer"
+        >
+          Baixar .txt
+        </button>
+      </div>
     </div>
   );
 }
@@ -185,23 +137,22 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<TranscriptionResult[]>([]);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+  const [dragging, setDragging] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!files.length || loading) return;
-
     setLoading(true);
     setError(null);
-
     try {
       const formData = new FormData();
       for (const file of files) formData.append("audio", file);
-
       const res = await fetch("/api/transcribe", { method: "POST", body: formData });
-      const body = await res.json() as { results?: TranscriptionResult[]; error?: string };
-
+      const body = (await res.json()) as {
+        results?: TranscriptionResult[];
+        error?: string;
+      };
       if (!res.ok) throw new Error(body.error ?? "Falha na transcrição.");
-
       setResults((prev) => [...(body.results ?? []), ...prev]);
       setFiles([]);
       setFileInputKey((k) => k + 1);
@@ -212,6 +163,16 @@ export function App() {
     }
   }
 
+  function clearFiles() {
+    setFiles([]);
+    setFileInputKey((k) => k + 1);
+    setError(null);
+  }
+
+  function removeFile(name: string) {
+    setFiles((prev) => prev.filter((f) => f.name !== name));
+  }
+
   async function copyToClipboard(idx: number, text: string) {
     try {
       await navigator.clipboard.writeText(text);
@@ -220,102 +181,169 @@ export function App() {
     } catch {}
   }
 
+  function handleDrop(e: React.DragEvent) {
+    e.preventDefault();
+    setDragging(false);
+    const dropped = Array.from(e.dataTransfer.files).filter((f) =>
+      f.type.startsWith("audio/")
+    );
+    if (dropped.length) {
+      setFiles((prev) => {
+        const names = new Set(prev.map((f) => f.name));
+        return [...prev, ...dropped.filter((f) => !names.has(f.name))];
+      });
+      setError(null);
+    }
+  }
+
   return (
-    <div className="container mx-auto p-8">
-      <h1 className="text-3xl font-bold text-center mb-8">Audio Transcriber</h1>
+    <div className="flex flex-col h-screen overflow-hidden bg-[#f8f7f5]">
+      {/* Topbar */}
+      <header className="h-11 flex items-center px-5 gap-2 bg-[#f0ece6] border-b border-[#e0dbd3] shrink-0">
+        <div className="w-[22px] h-[22px] rounded-[5px] bg-[#1a1a1a] flex items-center justify-center text-[11px]">
+          🎙
+        </div>
+        <span className="text-[13px] font-semibold text-[#1a1a1a] tracking-tight">
+          Transcriptor
+        </span>
+      </header>
 
-      <Card className="max-w-3xl mx-auto">
-        <CardHeader className="gap-4">
-          <CardTitle>Envie os arquivos</CardTitle>
-          <CardDescription>Selecione um ou mais arquivos de áudio. Até 3 transcrições rodam em paralelo.</CardDescription>
-        </CardHeader>
+      {/* Two-column layout */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Left panel */}
+        <aside className="w-[280px] shrink-0 bg-[#f0ece6] border-r border-[#e0dbd3] flex flex-col p-5 gap-4 overflow-y-auto">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            {/* Drop zone */}
+            <div
+              className={`border-[1.5px] border-dashed rounded-[10px] p-6 flex flex-col items-center gap-2 cursor-pointer transition-colors ${
+                dragging
+                  ? "border-[#1a1a1a] bg-[#e8e2da]"
+                  : "border-[#c8c0b5] hover:border-[#1a1a1a]"
+              }`}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={handleDrop}
+              onClick={() => document.getElementById("file-input")?.click()}
+            >
+              <div className="w-9 h-9 rounded-full bg-[#e8e2da] flex items-center justify-center text-base select-none">
+                ↑
+              </div>
+              <p className="text-[11.5px] text-[#555555] text-center leading-[1.5] select-none">
+                Arraste arquivos de áudio
+                <br />
+                ou clique para selecionar
+              </p>
+              <p className="text-[10px] text-[#aaaaaa] text-center select-none">
+                MP3 · WAV · M4A · até 25 MB
+              </p>
+            </div>
 
-        <CardContent>
-          <form className="space-y-3" onSubmit={handleSubmit}>
-            <Input
+            <input
+              id="file-input"
               key={fileInputKey}
               type="file"
               name="audio"
               accept="audio/*"
               multiple
-              required
+              className="hidden"
               onChange={(e) => {
-                setFiles(Array.from(e.currentTarget.files ?? []));
-                setError(null);
+                const picked = Array.from(e.currentTarget.files ?? []);
+                if (picked.length) {
+                  setFiles((prev) => {
+                    const names = new Set(prev.map((f) => f.name));
+                    return [...prev, ...picked.filter((f) => !names.has(f.name))];
+                  });
+                  setError(null);
+                }
               }}
             />
 
+            {/* File list */}
             {files.length > 0 && (
-              <div className="text-sm text-muted-foreground space-y-0.5 pl-1">
+              <div className="flex flex-col gap-1.5">
                 {files.map((f) => (
-                  <div key={f.name} className="flex items-center gap-2">
-                    <FileAudio className="size-3.5 shrink-0" />
-                    <span className="truncate">{f.name}</span>
-                    <span className="shrink-0 text-xs opacity-70">({formatBytes(f.size)})</span>
+                  <div
+                    key={f.name}
+                    className="flex items-center gap-2 px-2.5 py-2 bg-white rounded-[7px] border border-[#e8e2da]"
+                  >
+                    <span className="text-sm shrink-0">🎵</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[11px] font-medium text-[#1a1a1a] truncate">
+                        {f.name}
+                      </p>
+                      <p className="text-[9.5px] text-[#aaaaaa] mt-px">
+                        {formatBytes(f.size)}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeFile(f.name)}
+                      className="text-[#cccccc] hover:text-[#1a1a1a] text-base leading-none transition-colors cursor-pointer"
+                    >
+                      ×
+                    </button>
                   </div>
                 ))}
               </div>
             )}
 
-            <div className="flex gap-2">
-              <Button type="submit" disabled={!files.length || loading}>
-                {loading ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    Transcrevendo...
-                  </>
-                ) : (
-                  <>
-                    <Upload className="size-4" />
-                    {files.length > 1 ? `Transcrever ${files.length} arquivos` : "Transcrever Áudio"}
-                  </>
-                )}
-              </Button>
+            {/* Inline error */}
+            {error && (
+              <p className="text-[11px] text-red-500 leading-[1.4]">{error}</p>
+            )}
 
-              {files.length > 0 && !loading && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    setFiles([]);
-                    setFileInputKey((k) => k + 1);
-                  }}
-                >
-                  <Trash2 className="size-4" />
-                  Limpar
-                </Button>
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={!files.length || loading}
+              className="w-full py-2 bg-[#1a1a1a] text-[#f8f7f5] rounded-[7px] text-[12.5px] font-medium tracking-tight disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+            >
+              {loading ? (
+                <span className="flex items-center justify-center gap-2">
+                  <span className="inline-block w-3.5 h-3.5 border-[1.5px] border-[#555] border-t-[#f8f7f5] rounded-full animate-spin" />
+                  Transcrevendo…
+                </span>
+              ) : (
+                "Transcrever"
               )}
-            </div>
+            </button>
+
+            {files.length > 0 && !loading && (
+              <button
+                type="button"
+                onClick={clearFiles}
+                className="w-full py-1.5 bg-transparent text-[#aaaaaa] border border-[#e0dbd3] rounded-[7px] text-[11.5px] transition-colors hover:border-[#1a1a1a] hover:text-[#1a1a1a] cursor-pointer"
+              >
+                Limpar
+              </button>
+            )}
           </form>
-        </CardContent>
+        </aside>
 
-        {error && (
-          <CardFooter className="border-t pt-4">
-            <div className="flex items-start gap-2 text-sm text-destructive">
-              <AlertTriangle className="size-4 mt-0.5 shrink-0" />
-              <span>{error}</span>
+        {/* Right panel */}
+        <main className="flex-1 overflow-y-auto px-10 py-8">
+          {results.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-full gap-3 text-[#cccccc] select-none">
+              <span className="text-4xl">🎙</span>
+              <p className="text-[13px]">Envie um arquivo para começar</p>
             </div>
-          </CardFooter>
-        )}
-      </Card>
-
-      {results.length > 0 && (
-        <Card className="max-w-3xl mx-auto mt-6">
-          <CardHeader>
-            <CardTitle>Resultados</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {results.map((r, idx) => (
-              <ResultCard
-                key={`${r.fileName}-${idx}`}
-                result={r}
-                onCopy={(text) => copyToClipboard(idx, text)}
-                copied={copiedIdx === idx}
-              />
-            ))}
-          </CardContent>
-        </Card>
-      )}
+          ) : (
+            <div className="flex flex-col gap-12 max-w-2xl">
+              {results.map((r, idx) => (
+                <ResultBlock
+                  key={`${r.fileName}-${idx}`}
+                  result={r}
+                  copied={copiedIdx === idx}
+                  onCopy={(text) => copyToClipboard(idx, text)}
+                />
+              ))}
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 }
