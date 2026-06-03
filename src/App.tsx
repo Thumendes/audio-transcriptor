@@ -206,7 +206,7 @@ export function App() {
   }
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-[#f8f7f5]">
+    <div className="flex flex-col md:h-dvh md:overflow-hidden bg-[#f8f7f5]">
       {/* Topbar */}
       <header className="h-11 flex items-center px-5 gap-2 bg-[#f0ece6] border-b border-[#e0dbd3] shrink-0">
         <div className="w-[22px] h-[22px] rounded-[5px] bg-[#1a1a1a] flex items-center justify-center text-[11px]">
@@ -218,9 +218,9 @@ export function App() {
       </header>
 
       {/* Two-column layout */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-col md:flex-row flex-1 md:overflow-hidden">
         {/* Left panel */}
-        <aside className="w-[280px] shrink-0 bg-[#f0ece6] border-r border-[#e0dbd3] flex flex-col p-5 gap-4 overflow-y-auto">
+        <aside className="w-full md:w-[280px] md:shrink-0 bg-[#f0ece6] border-b md:border-b-0 md:border-r border-[#e0dbd3] flex flex-col p-5 gap-4 overflow-y-auto">
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             {/* Drop zone */}
             <div
@@ -342,9 +342,9 @@ export function App() {
         </aside>
 
         {/* Right panel */}
-        <main className="flex-1 overflow-y-auto px-10 py-8">
+        <main className="flex-1 overflow-y-auto px-5 py-6 md:px-10 md:py-8">
           {results.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full gap-3 text-[#cccccc] select-none">
+            <div className="flex flex-col items-center justify-center min-h-[280px] md:h-full gap-3 text-[#cccccc] select-none">
               <span className="text-4xl">🎙</span>
               <p className="text-[13px]">Envie um arquivo para começar</p>
             </div>
