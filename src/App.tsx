@@ -24,13 +24,6 @@ function formatBytes(bytes: number) {
   return `${(bytes / 1_048_576).toFixed(1)} MB`;
 }
 
-function formatSegmentTime(seconds: number) {
-  if (!Number.isFinite(seconds)) return "--:--";
-  return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(
-    Math.floor(seconds % 60)
-  ).padStart(2, "0")}`;
-}
-
 function downloadText(filename: string, text: string) {
   const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -98,7 +91,7 @@ function ResultBlock({
                 className="flex items-baseline gap-3 py-1.5 border-b border-[#f0ece6] last:border-b-0"
               >
                 <span className="font-mono text-[10.5px] text-[#bbbbbb] w-9 shrink-0 tabular-nums">
-                  {formatSegmentTime(s.startSecond)}
+                  {formatDuration(s.startSecond)}
                 </span>
                 <span className="text-[12px] text-[#555555] leading-[1.5]">
                   {s.text}
@@ -131,6 +124,16 @@ function ResultBlock({
           Baixar .txt
         </button>
       </div>
+
+      {result.warnings && result.warnings.length > 0 && (
+        <div className="mt-4 flex flex-col gap-1">
+          {result.warnings.map((w, i) => (
+            <p key={i} className="text-[11px] text-[#aaaaaa] leading-[1.4]">
+              ⚠ {w}
+            </p>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -221,6 +224,14 @@ export function App() {
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             {/* Drop zone */}
             <div
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  document.getElementById("file-input")?.click();
+                }
+              }}
               className={`border-[1.5px] border-dashed rounded-[10px] p-6 flex flex-col items-center gap-2 cursor-pointer transition-colors ${
                 dragging
                   ? "border-[#1a1a1a] bg-[#e8e2da]"
@@ -231,6 +242,7 @@ export function App() {
                 setDragging(true);
               }}
               onDragLeave={() => setDragging(false)}
+              onDragEnd={() => setDragging(false)}
               onDrop={handleDrop}
               onClick={() => document.getElementById("file-input")?.click()}
             >
